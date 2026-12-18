@@ -10,6 +10,44 @@ def solve_one(n, adj):
         return 1
     if min(deg) == n - 1:
         return n
+    # Join decomposition: complement components sum exactly.
+    full0 = (1 << n) - 1
+    unseen = full0
+    comps = []
+    while unseen:
+        b = unseen & -unseen
+        comp = b
+        frontier = b
+        unseen ^= b
+        while frontier:
+            nb = 0
+            f = frontier
+            while f:
+                bb = f & -f
+                v = bb.bit_length() - 1
+                nb |= full0 & ~adj[v] & ~comp
+                f ^= bb
+            nb &= unseen
+            comp |= nb
+            unseen &= ~nb
+            frontier = nb
+        comps.append(comp)
+    if len(comps) > 1:
+        total = 0
+        for comp in comps:
+            vs = [v for v in range(n) if comp >> v & 1]
+            pos = {v: i for i, v in enumerate(vs)}
+            sub = [0] * len(vs)
+            for i, v in enumerate(vs):
+                m = 0
+                a = adj[v] & comp
+                while a:
+                    bb = a & -a
+                    m |= 1 << pos[bb.bit_length() - 1]
+                    a ^= bb
+                sub[i] = m
+            total += solve_one(len(vs), sub)
+        return total
     # Relabel by decreasing degree: low bits are the heavy vertices.
     order = sorted(range(n), key=deg.__getitem__, reverse=True)
     pos = [0] * n
