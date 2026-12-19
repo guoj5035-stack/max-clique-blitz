@@ -3,6 +3,8 @@ import sys
 
 
 def solve_one(n, adj):
+    if n <= 0:
+        return 0
     if n == 1:
         return 1
     deg = [a.bit_count() for a in adj]
@@ -148,17 +150,24 @@ def main():
     out = []
     if nums:
         idx = 1
-        for _ in range(nums[0]):
+        for _ in range(max(0, nums[0])):
+            if idx + 1 >= len(nums):
+                break
             n = nums[idx]
             m = nums[idx + 1]
             idx += 2
+            if n < 0:
+                n = 0
             adj = [0] * n
-            for _ in range(m):
+            for _ in range(max(0, m)):
+                if idx + 1 >= len(nums):
+                    break
                 u = nums[idx]
                 v = nums[idx + 1]
                 idx += 2
-                adj[u] |= 1 << v
-                adj[v] |= 1 << u
+                if u != v and 0 <= u < n and 0 <= v < n:
+                    adj[u] |= 1 << v
+                    adj[v] |= 1 << u
             out.append(str(solve_one(n, adj)))
     text = "\n".join(out) + ("\n" if out else "")
     if names:
