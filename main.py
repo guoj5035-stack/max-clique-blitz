@@ -82,7 +82,7 @@ def solve_one(n, adj):
 
     # Peel vertices that cannot belong to a clique larger than best.
     alive = full
-    changed = True
+    changed = min(deg) < best
     while changed:
         changed = False
         c = alive
@@ -98,6 +98,7 @@ def solve_one(n, adj):
 
     # Tomita MCQ: greedy colouring bound over bitmask candidate sets.
     sys.setrecursionlimit(10000)
+    comp = [full ^ a for a in g]
 
     def expand(depth, cand):
         nonlocal best
@@ -116,7 +117,7 @@ def solve_one(n, adj):
                 colours.append(colour)
                 rest ^= b
                 q ^= b
-                q &= ~g[v]
+                q &= comp[v]
         for i in range(len(order_v) - 1, -1, -1):
             if depth + colours[i] <= best:
                 return
